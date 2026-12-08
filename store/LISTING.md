@@ -8,7 +8,7 @@ Upload `tick-<version>.zip`, built by `bash tick/tools/package.sh` (output in `d
 
 ## Store listing tab
 
-**Title** (comes from the manifest): `Tick for Claude`
+**Title** (comes from the manifest): `Tick`
 
 **Summary** (comes from the manifest, 132 chars max):
 > Your Claude usage, right under the chat box: 5-hour and weekly limits, or monthly spend on usage-billed plans. Runs locally.
@@ -48,11 +48,11 @@ Tick is an independent project and is not made, endorsed, or supported by Anthro
 | Asset | Size | Status |
 | --- | --- | --- |
 | Store icon | 128×128 | Use `tick/extension/icons/icon128.png` |
-| Screenshots (1 to 5) | 1280×800 or 640×400 | **You need to take these** on your own claude.ai account (see below) |
+| Screenshots (5) | 1280×800 | `store/screenshots/1-meter.png` … `5-spend.png`, upload in numeric order |
 | Small promo tile | 440×280 | `store/assets/promo-small-440x280.png` |
 | Marquee promo tile | 1400×560 | Optional, only matters if Google features you |
 
-Screenshots: open claude.ai at a 1280×800 window, capture (1) the meter under the chat box, (2) the expanded breakdown panel, (3) the toolbar popup. Crop out your org name and any conversation titles. Use your real account, not the test mock: a listing image of a fake claude.ai page reads as misleading.
+Screenshots are rendered from the real extension running against the test mock of claude.ai (generic composer, no Anthropic logo, sample org names). After a UI change, regenerate them with `node tick/tools/screenshots.cjs` (start the mock server first; the command is in the script's header).
 
 **Homepage URL:** `https://z-brenner.github.io/tick/`
 **Support URL:** `https://z-brenner.github.io/tick/support.html`

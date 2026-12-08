@@ -75,7 +75,7 @@ Message activity is detected from the page's own network timing entries. Both th
 
 ## Name
 
-The name lives in one place: `tick/extension/_locales/en/messages.json`. The store title is "Tick for Claude": it says what the extension works with without implying Anthropic made it. The toolbar short name stays "Tick".
+The name lives in one place: `tick/extension/_locales/en/messages.json`. The store title is "Tick". The summary and description say it works with Claude and that it is not made by Anthropic.
 
 ## Publishing
 

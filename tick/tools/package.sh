@@ -14,7 +14,7 @@ const dir = process.argv[2];
 const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
 const fail = (msg) => { console.error('✖ ' + msg); process.exit(1); };
 if (m.manifest_version !== 3) fail('manifest_version must be 3');
-if (!/^\d+(\.\d+){0,3}$/.test(m.version) || m.version.split('.').some((n) => +n > 65535)) fail('bad version ' + m.version);
+if (!/^(0|[1-9]\d{0,4})(\.(0|[1-9]\d{0,4})){0,3}$/.test(m.version) || m.version.split('.').some((n) => +n > 65535)) fail('bad version ' + m.version + ' (1-4 integers 0-65535, no leading zeros)');
 const msgs = JSON.parse(fs.readFileSync(path.join(dir, '_locales/en/messages.json'), 'utf8'));
 const msg = (v) => (v || '').replace(/^__MSG_(\w+)__$/, (_, k) => (msgs[k] || {}).message || '');
 if (msg(m.name).length > 75) fail('name over 75 chars');

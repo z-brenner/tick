@@ -7,7 +7,14 @@
 set -euo pipefail
 
 NEW="${1:-}"
-[[ "$NEW" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] || { echo "Usage: $0 <version, e.g. 0.2.0> [--no-push]"; exit 1; }
+[ -n "$NEW" ] || { echo "Usage: $0 <version, e.g. 0.2.0> [--no-push]"; exit 1; }
+# Chrome's rules: 1-4 dot-separated integers, each 0-65535, no leading zeros.
+# Checked before anything is written so a bad version can't leave a commit or tag behind.
+node -e '
+  const v = process.argv[1], parts = v.split(".");
+  const ok = parts.length >= 1 && parts.length <= 4 && parts.every((p) => /^(0|[1-9]\d{0,4})$/.test(p) && +p <= 65535);
+  if (!ok) { console.error(`✖ "${v}" is not a valid Chrome version: 1-4 integers 0-65535, no leading zeros`); process.exit(1); }
+' "$NEW"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/extension/manifest.json"
