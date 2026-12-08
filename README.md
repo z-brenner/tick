@@ -70,12 +70,19 @@ Message activity is detected from the page's own network timing entries. Both th
 - The usage-based Enterprise spend view was built from the response shapes that two actively maintained open-source trackers parse, and tested against mocks of those shapes. It has not yet been checked against a live Enterprise account. If your organization turns off individual usage analytics, Claude doesn't report your spend and the meter says so.
 - When Claude doesn't report a spend reset date, the meter assumes the calendar month and labels the date as approximate.
 - Projections are straight-line estimates from the current window and are labeled that way.
-- Unpacked extensions don't auto-update, and Chrome and Edge show a developer-mode reminder at startup. Publishing to the Chrome Web Store and Edge Add-ons fixes both.
+- Unpacked extensions don't auto-update, and Chrome and Edge show a developer-mode reminder at startup. Installing from the Chrome Web Store fixes both.
 - It works in the browser only. The Claude desktop app isn't covered.
 
 ## Name
 
-The name lives in one place: `extension/_locales/en/messages.json`. For a store listing, "Tick for Claude" in `extName` is the clearer and safer title, since it says what the extension works with without implying Anthropic made it.
+The name lives in one place: `tick/extension/_locales/en/messages.json`. The store title is "Tick for Claude": it says what the extension works with without implying Anthropic made it. The toolbar short name stays "Tick".
+
+## Publishing
+
+- Privacy policy, terms, and support pages: `site/`, deployed to https://z-brenner.github.io/tick/ by `.github/workflows/pages.yml`.
+- Store listing copy, permission justifications, and data disclosures: `store/LISTING.md`.
+- Release pipeline and one-time setup: `store/PUBLISHING.md`. Short version: `tick/tools/release.sh 0.2.0` bumps, tags, and pushes, and GitHub Actions uploads and submits to the Chrome Web Store.
+- Build the upload zip locally: `bash tick/tools/package.sh` writes `dist/tick-<version>.zip`.
 
 ## Development
 

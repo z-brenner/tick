@@ -1,0 +1,83 @@
+name: Publish to Chrome Web Store
+
+# Release:  tick/tools/release.sh 0.2.0   (bumps manifest, tags v0.2.0, pushes; this runs on the tag)
+# Manual:   Actions > Publish to Chrome Web Store > Run workflow (uploads the manifest version on that ref)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: 'Submit for review after upload (unchecked = upload a draft only)'
+        type: boolean
+        default: true
+      staged:
+        description: 'Staged: after approval, wait for you to click Publish in the dashboard'
+        type: boolean
+        default: false
+
+concurrency:
+  group: cws-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write # only to create the GitHub release on tag pushes
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Holds the CWS secrets. Add required reviewers to this environment in
+    # Settings > Environments if you want a manual approval gate before anything ships.
+    environment: chrome-web-store
+    env:
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Tag matches manifest version
+        if: github.ref_type == 'tag'
+        run: |
+          V="$(node -p "require('./tick/extension/manifest.json').version")"
+          [ "${GITHUB_REF_NAME}" = "v$V" ] || { echo "::error::Tag ${GITHUB_REF_NAME} != manifest version v$V"; exit 1; }
+
+      - name: Unit tests
+        run: node tick/test/unit.js
+
+      - name: Package
+        id: pkg
+        run: bash tick/tools/package.sh dist
+
+      - name: Check credentials
+        run: node tick/tools/cws.mjs token-check
+
+      - name: Upload to Chrome Web Store
+        run: node tick/tools/cws.mjs upload "${{ steps.pkg.outputs.zip }}"
+
+      - name: Submit for review
+        if: github.event_name == 'push' || inputs.submit
+        run: node tick/tools/cws.mjs publish ${{ inputs.staged && '--staged' || '' }}
+
+      - name: Store status
+        if: always()
+        run: node tick/tools/cws.mjs status || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tick-${{ steps.pkg.outputs.version }}
+          path: ${{ steps.pkg.outputs.zip }}
+
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.pkg.outputs.zip }}" \
+            --title "Tick $GITHUB_REF_NAME" --generate-notes --verify-tag
