@@ -47,7 +47,7 @@ Tick is an independent project and is not made, endorsed, or supported by Anthro
 
 | Asset | Size | Status |
 | --- | --- | --- |
-| Store icon | 128×128 | Use `tick/extension/icons/icon128.png` |
+| Store icon | 128×128 | `store/assets/store-icon-128.png` (96×96 artwork with a 16px transparent margin, per Google's guidelines; the extension's own `icon128.png` is full-bleed) |
 | Screenshots (5) | 1280×800 | `store/screenshots/1-meter.png` … `5-spend.png`, upload in numeric order |
 | Small promo tile | 440×280 | `store/assets/promo-small-440x280.png` |
 | Marquee promo tile | 1400×560 | Optional, only matters if Google features you |
